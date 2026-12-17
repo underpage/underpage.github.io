@@ -50,7 +50,7 @@ description: 위키 지식 현황 분석
   table { width:100%; border-collapse:collapse; font-size:12px; }
   th { font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--dim); letter-spacing:.08em; text-align:left; padding:0 0 8px 0; border-bottom:1px solid var(--border); font-weight:400; }
   th:not(:first-child) { text-align:right; }
-  td { padding:7px 0; border-bottom:1px solid rgba(26,34,24,.6); vertical-align:middle; }
+  td { padding:7px 0; border-bottom:1px solid var(--row-line); vertical-align:middle; }
   td:not(:first-child) { text-align:right; font-family:'IBM Plex Mono',monospace; font-size:11px; }
   tr:last-child td { border-bottom:none; }
   .cat-name { font-size:12px; }
@@ -63,7 +63,7 @@ description: 위키 지식 현황 분석
   .bar-num { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--dim); min-width:28px; text-align:right; }
 
   /* Recent list */
-  .recent-item { display:flex; justify-content:space-between; align-items:baseline; padding:7px 0; border-bottom:1px solid rgba(26,34,24,.6); gap:12px; }
+  .recent-item { display:flex; justify-content:space-between; align-items:baseline; padding:7px 0; border-bottom:1px solid var(--row-line); gap:12px; }
   .recent-item:last-child { border-bottom:none; }
   .recent-title { font-size:12px; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .recent-time { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--dim); white-space:nowrap; }
@@ -75,7 +75,7 @@ description: 위키 지식 현황 분석
   .tag-item.hot { border-color:rgba(126,200,122,.4); color:var(--accent); }
 
   /* Relation type list */
-  .rel-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid rgba(26,34,24,.5); font-size:12px; }
+  .rel-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--row-line); font-size:12px; }
   .rel-row:last-child { border-bottom:none; }
   .rel-type { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--dim); }
   .rel-count { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--accent2); }
@@ -89,6 +89,73 @@ description: 위키 지식 현황 분석
   .sort-th:not(.asc):not(.desc) .sort-icon::after { content:'⇅'; opacity:.4; }
   .sort-th.asc .sort-icon::after { content:'▲'; color:var(--accent); }
   .sort-th.desc .sort-icon::after { content:'▼'; color:var(--accent); }
+
+  /* 배경 선택(Dark/Light)에 따라 바뀌는 값. 밝은 배경은 같은 역할의 값을 밝은 배경용으로 바꾼 것 */
+  :root {
+    --row-line: rgba(26,34,24,.6); --grid: #1c261a; --tip-bg: #0b0e0b; --tip-shadow: rgba(0,0,0,.5);
+    --btn-border: rgba(255,255,255,.25); --btn-bg: rgba(255,255,255,.08); --btn-text: #d0d4e8; --marker: #c8d4c0;
+    /* 뉴스 분야 색: dataviz 기본 팔레트의 파랑, 빨강, 초록, 노랑(어두운 배경 단계), 기타는 중립 회색 */
+    --f-model: #338ced; --f-agent: #eb6263; --f-sec: #0aac23; --f-new: #d28e05; --f-etc: #6b756a;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f6f2; --bg2: #eef2ec; --card: #ffffff; --border: #dbe3d7;
+    --text: #1f2a1c; --dim: #5f6f58; --accent: #2f7a2b; --accent2: #1f5c1c;
+    --warn: #a87a00; --err: #c0392b; --bar-bg: #eaf0e7;
+    --row-line: #edf1ea; --grid: #e4eae1; --tip-bg: #ffffff; --tip-shadow: rgba(0,0,0,.15);
+    --btn-border: #c9d3c5; --btn-bg: #f4f6f2; --btn-text: #2c3a28; --marker: #1f2a1c;
+    --f-model: #257de0; --f-agent: #ec4647; --f-sec: #008a17; --f-new: #f2a600; --f-etc: #9aa396;
+    color-scheme: light;
+  }
+  .tool-back { border-color:var(--btn-border); background:var(--btn-bg); color:var(--btn-text); }
+  .tool-nav .theme { margin-left:auto; }
+  .seg { display:inline-flex; }
+  .seg button, .filters select { font-family:'IBM Plex Mono',monospace; font-size:11px; background:var(--card); color:var(--text);
+    border:1px solid var(--border); padding:5px 8px; cursor:pointer; }
+  .seg button { border-radius:0; } .seg button:first-child { border-radius:3px 0 0 3px; } .seg button:last-child { border-radius:0 3px 3px 0; }
+  .seg button.on { color:var(--accent2); border-color:var(--dim); }
+  .filters select { border-radius:3px; }
+
+  /* Tabs */
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--border); margin-bottom:24px; }
+  .tab { font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--dim);
+    padding:8px 16px; border:1px solid transparent; border-bottom:none; border-radius:3px 3px 0 0; cursor:pointer; background:none; }
+  .tab.active { color:var(--accent2); border-color:var(--border); background:var(--card); }
+  .tab-panel { display:none; } .tab-panel.active { display:block; }
+
+  /* News 탭 (월 단위 통계, JSON은 ai-news-pipeline 저장소 archive/dashboard/) */
+  #panel-news a { color:inherit; text-decoration:none; }
+  #panel-news a:hover { color:var(--accent2); text-decoration:underline; }
+  #panel-news .filters { display:flex; align-items:center; gap:10px; margin-bottom:16px; font-size:12px; color:var(--dim); }
+  #panel-news .card-val.small { font-size:20px; }
+  #panel-news .n-grid { display:grid; grid-template-columns:3fr 2fr; gap:16px; margin-bottom:16px; }
+  @media (max-width: 1000px) { #panel-news .n-grid { grid-template-columns:1fr; } }
+  #panel-news > .section { margin-bottom:16px; }
+  #panel-news .section-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:6px; }
+  #panel-news .section-head .section-title { margin-bottom:0; padding-bottom:0; border-bottom:none; }
+  #panel-news .section-desc { font-size:11px; color:var(--dim); margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+  #panel-news .link-btn { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--dim); background:none; border:none; cursor:pointer; }
+  #panel-news .link-btn:hover { color:var(--text); }
+  #panel-news .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:11px; color:var(--text); margin-bottom:10px; }
+  #panel-news .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px; }
+  #panel-news svg text { font-family:'IBM Plex Mono',monospace; font-size:10px; fill:var(--dim); }
+  #panel-news svg .val { fill:var(--text); }
+  #panel-news table th { text-align:right; padding:0 6px 6px; }
+  #panel-news table th:first-child, #panel-news table td:first-child { text-align:left; }
+  #panel-news table td { padding:5px 6px; }
+  #panel-news .rise { margin-top:12px; font-size:11px; color:var(--dim); }
+  #panel-news .rise b { color:var(--text); font-weight:500; }
+  #panel-news .story, #panel-news .axis-row { display:grid; grid-template-columns:minmax(220px, 34%) 1fr; gap:12px; align-items:center; }
+  #panel-news .story { padding:5px 0; border-bottom:1px solid var(--row-line); }
+  #panel-news .story:last-child { border-bottom:none; }
+  #panel-news .story-title { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #panel-news .story-meta { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--dim); }
+  #panel-news .story svg { display:block; width:100%; height:22px; }
+  #panel-news .axis-row svg { display:block; width:100%; height:18px; }
+  #panel-news .empty-state.left { text-align:left; }
+  #tip { position:fixed; pointer-events:none; z-index:10; background:var(--tip-bg); border:1px solid var(--dim); border-radius:3px;
+    padding:8px 10px; font-size:11px; line-height:1.5; max-width:360px; display:none; box-shadow:0 4px 14px var(--tip-shadow); }
+  #tip .t { font-family:'IBM Plex Mono',monospace; color:var(--dim); font-size:10px; margin-bottom:2px; }
 </style>
 </head>
 <body class="tool-body">
@@ -96,8 +163,15 @@ description: 위키 지식 현황 분석
 <div class="tool-nav">
   <div class="tool-title">// Dashboard</div>
   <a class="tool-back" href="/">&#8592; Index</a>
+  <span class="seg theme" id="themeSel"><button data-theme="dark">Dark</button><button data-theme="light">Light</button></span>
 </div>
 
+<div class="tabs">
+  <button class="tab active" data-tab="wiki">Wiki</button>
+  <button class="tab" data-tab="news">News</button>
+</div>
+
+<div class="tab-panel active" id="panel-wiki">
 <div class="cards" id="cards"></div>
 
 <div class="grid wide">
@@ -137,15 +211,61 @@ description: 위키 지식 현황 분석
     <div id="untaggedList"></div>
   </div>
 </div>
+</div>
+
+<div class="tab-panel" id="panel-news">
+  <div class="filters">
+    <span>연도</span><select id="nYear"></select>
+    <span>월</span><select id="nMonth"></select>
+    <span id="nRange" class="mono"></span>
+  </div>
+
+  <div class="cards" id="nCards"></div>
+
+  <div class="n-grid">
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">Field Share by Month</div>
+        <div><span class="seg" id="nFieldMode"><button data-mode="report" class="on">리포트 전체</button><button data-mode="summary">요약만</button></span>
+          <button class="link-btn" id="nFieldTableBtn">표로 보기</button></div>
+      </div>
+      <div class="section-desc">선택한 연도의 달별로 리포트에 실린 기사의 분야 비율</div>
+      <div class="legend" id="nFieldLegend"></div>
+      <div id="nFieldChart"></div>
+      <div id="nFieldTable" style="display:none"></div>
+    </div>
+    <div class="section">
+      <div class="section-head"><div class="section-title">Company Mentions</div></div>
+      <div class="section-desc" id="nCompanyDesc"></div>
+      <div id="nEntityChart"></div>
+      <div class="rise" id="nEntityRise"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-title">Multi-day Stories</div></div>
+    <div class="section-desc">선택한 달에 리포트에 실린 사안 중 모두 3일 이상 실린 것(같은 사건과 후속 보도를 묶음). 점은 리포트에 실린 날, 축은 선택한 달</div>
+    <div class="legend" id="nStoryLegend"></div>
+    <div id="nStoryList"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-title">Scrap Articles</div></div>
+    <div class="section-desc">관심 있게 스크랩한 기사</div>
+    <div class="empty-state">준비 중</div>
+  </div>
+</div>
+
+<div id="tip"></div>
 
 <script>
 const CAT_COLORS = {
   computing:'#63d0ff', computer:'#7aaaf5', os:'#9898ff', data:'#5ecec4',
-  information:'#e8c450', program:'#96cc96', language:'#7dd07d', framework:'#b8e0b8',
-  web:'#c8e888', mobile:'#ffd740', network:'#4dc8ff', virtualization:'#aa8fe0',
+  information:'#e8c450', knowledge:'#f09060', program:'#96cc96', language:'#7dd07d', framework:'#b8e0b8',
+  web:'#c8e888', network:'#4dc8ff', virtualization:'#aa8fe0',
   container:'#e8c8f8', cloud:'#5080ff', protocol:'#3dd8ee', security:'#ff6b68',
-  infra:'#ffb740', software:'#c060d0', enterprise:'#ff9878', systems:'#a0d850',
-  ict:'#58b8ff', ai:'#ff9090', tool:'#e0f060', standard:'#f05090',
+  infra:'#ffb740', software:'#c060d0', enterprise:'#ff9878', system:'#a0d850',
+  ict:'#58b8ff', ai:'#ff9090', tool:'#e0f060', setup:'#c0a080', standard:'#f05090',
   mathematics:'#90e8f8', foundation:'#98d8b0'
 };
 
@@ -299,6 +419,198 @@ function flatDocsInCat(posts) {
 }
 
 function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+</script>
+
+<script>
+// ---- 탭과 배경 선택 ----
+// 탭: 주소 끝 #news면 News 탭으로 연다. 배경: 고른 값은 브라우저에 저장, 처음에는 어두운 배경 (?theme=light 로도 열 수 있음)
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  if (name === 'news') loadNews();
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { history.replaceState(null, '', t.dataset.tab === 'news' ? '#news' : location.pathname + location.search); showTab(t.dataset.tab); }));
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.querySelectorAll('#themeSel button').forEach(b => b.classList.toggle('on', b.dataset.theme === theme));
+  try { localStorage.setItem('dashboard-theme', theme); } catch (e) {}
+}
+document.querySelectorAll('#themeSel button').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.theme)));
+let savedTheme = null; try { savedTheme = localStorage.getItem('dashboard-theme'); } catch (e) {}
+setTheme(new URLSearchParams(location.search).get('theme') || savedTheme || 'dark');
+
+// ---- News 탭: ai-news-pipeline 저장소가 매달 만드는 통계 JSON을 읽는다 (?data=주소/ 로 바꿀 수 있음) ----
+const NEWS_BASE = new URLSearchParams(location.search).get('data') || 'https://raw.githubusercontent.com/underpage/ai-news-pipeline/main/archive/dashboard/';
+const FIELD_COLOR = { 'AI 모델':'var(--f-model)', 'AI 에이전트':'var(--f-agent)', '보안':'var(--f-sec)', '신기술':'var(--f-new)', '기타':'var(--f-etc)' };
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const tip = document.getElementById('tip');
+const nYear = document.getElementById('nYear'), nMonth = document.getElementById('nMonth');
+let NEWS_INDEX, NEWS_MONTHS, CUR, newsLoading, fieldMode = 'report';
+const monthCache = {};
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function svgEl(tag, attrs, parent) { const e = document.createElementNS(SVG_NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function moveTip(ev) { const w = tip.offsetWidth; tip.style.left = Math.min(ev.clientX + 14, innerWidth - w - 8) + 'px'; tip.style.top = (ev.clientY + 14) + 'px'; }
+function hover(node, html) {
+  node.addEventListener('mouseenter', e => { tip.innerHTML = html; tip.style.display = 'block'; moveTip(e); });
+  node.addEventListener('mousemove', moveTip);
+  node.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+}
+function md(d) { return d.slice(5).replace('-', '.'); }
+function legend(id, fields) { document.getElementById(id).innerHTML = fields.map(f => `<span><i style="background:${FIELD_COLOR[f]}"></i>${f}</span>`).join(''); }
+function newsFail(msg) { document.getElementById('nCards').innerHTML = `<div class="empty-state left" style="color:var(--err)">${esc(msg)}</div>`; }
+async function getJSON(path) { const r = await fetch(NEWS_BASE + path, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${path} ${r.status}`); return r.json(); }
+
+function loadNews() {
+  if (newsLoading) return newsLoading;
+  newsLoading = (async () => {
+    try { [NEWS_INDEX, NEWS_MONTHS] = await Promise.all([getJSON('index.json'), getJSON('months.json').then(d => d.months)]); }
+    catch (e) { newsFail('뉴스 통계를 불러오지 못함: ' + e.message); newsLoading = null; return; }
+    if (!NEWS_INDEX.months.length) { newsFail('아직 통계가 없음'); return; }
+    const years = [...new Set(NEWS_INDEX.months.map(m => m.month.slice(0, 4)))];
+    nYear.innerHTML = years.slice().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
+    nYear.value = years[years.length - 1];
+    fillMonths(nYear.value);
+    legend('nFieldLegend', NEWS_INDEX.fields);
+    await loadMonth();
+  })();
+  return newsLoading;
+}
+
+// 연도와 월 선택: 데이터가 있는 달만, 처음에는 가장 최근 달
+function fillMonths(year) {
+  const list = NEWS_INDEX.months.filter(m => m.month.startsWith(year)).map(m => m.month);
+  nMonth.innerHTML = list.map(m => `<option value="${m}">${Number(m.slice(5))}월</option>`).join('');
+  nMonth.value = list[list.length - 1];
+}
+nYear.addEventListener('change', () => { fillMonths(nYear.value); loadMonth(); });
+nMonth.addEventListener('change', loadMonth);
+
+async function loadMonth() {
+  const entry = NEWS_INDEX.months.find(m => m.month === nMonth.value);
+  try { CUR = monthCache[entry.month] || (monthCache[entry.month] = await getJSON(entry.file)); }
+  catch (e) { newsFail('월 통계를 불러오지 못함: ' + e.message); return; }
+  document.getElementById('nRange').textContent = `${CUR.range[0]} - ${CUR.range[1]}`;
+  newsCards(); renderFields(); renderEntities(); renderStories();
+}
+
+function newsCards() {
+  const c = CUR, top = c.companies[0];
+  const items = [
+    { label:'Days', val:c.days, sub:`리포트가 나온 날 (${md(c.covered[0])} - ${md(c.covered[1])})` },
+    { label:'Articles', val:c.articles.toLocaleString(), sub:`리포트 기사 (요약 ${c.summaries})` },
+    { label:'Multi-day Stories', val:c.story_count, sub:'3일 이상 이어진 사안' },
+    { label:'Top Company', val:top ? top.name : '-', sub: top ? `언급 ${top.count}건` : '', small:true },
+  ];
+  document.getElementById('nCards').innerHTML = items.map(x => `<div class="card"><div class="card-label">${x.label}</div>
+    <div class="card-val ${x.small ? 'small' : ''}">${x.val}</div><div class="card-sub">${x.sub}</div></div>`).join('');
+}
+
+// 1. 달별 분야 비중: 선택한 연도의 달, 100% 누적 세로 막대
+function renderFields() {
+  const box = document.getElementById('nFieldChart'), table = document.getElementById('nFieldTable'); box.innerHTML = '';
+  const fields = NEWS_INDEX.fields, rows = NEWS_MONTHS.filter(m => m.month.startsWith(nYear.value) && m.has_field), sel = nMonth.value;
+  if (!rows.length) { box.innerHTML = '<div class="empty-state">이 연도는 분야 정보가 없음</div>'; table.innerHTML = ''; return; }
+  const W = Math.max(box.clientWidth, 320), H = 230, top = 8, bottom = 34, left = 34, right = 4;
+  const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, box);
+  const ph = H - top - bottom, step = (W - left - right) / Math.max(rows.length, 6), bw = Math.min(56, step * 0.6);
+  [0, 25, 50, 75, 100].forEach(p => {
+    const y = top + ph * (1 - p / 100);
+    svgEl('line', { x1: left, x2: W - right, y1: y, y2: y, stroke: 'var(--grid)', 'stroke-width': 1 }, svg);
+    svgEl('text', { x: left - 6, y: y + 3, 'text-anchor': 'end' }, svg).textContent = p + '%';
+  });
+  rows.forEach((r, i) => {
+    const counts = r[fieldMode], total = fields.reduce((s, f) => s + counts[f], 0) || 1, x = left + step * i + (step - bw) / 2;
+    let acc = 0;
+    fields.forEach(f => {
+      if (!counts[f]) return;
+      const h = ph * counts[f] / total, y = top + ph - ph * (acc + counts[f]) / total;
+      const rect = svgEl('rect', { x, y: y + 1, width: bw, height: Math.max(h - 2, 0.5), fill: FIELD_COLOR[f], rx: 2, opacity: r.month !== sel ? 0.7 : 1 }, svg);
+      hover(rect, `<div class="t">${r.month}</div>${f}: <b>${counts[f]}</b>건, ${Math.round(counts[f] * 100 / total)}%`);
+      acc += counts[f];
+    });
+    const label = svgEl('text', { x: x + bw / 2, y: H - bottom + 16, 'text-anchor': 'middle' }, svg);
+    label.textContent = Number(r.month.slice(5)) + '월';
+    if (r.month === sel) label.setAttribute('class', 'val');
+  });
+  table.innerHTML = `<table><tr><th>월</th>${fields.map(f => `<th>${f}</th>`).join('')}<th>합계</th></tr>` +
+    rows.map(r => { const c = r[fieldMode], t = fields.reduce((s, f) => s + c[f], 0) || 1;
+      return `<tr><td>${r.month}</td>${fields.map(f => `<td>${c[f]} (${Math.round(c[f] * 100 / t)}%)</td>`).join('')}<td>${t}</td></tr>`; }).join('') + '</table>';
+}
+document.querySelectorAll('#nFieldMode button').forEach(b => b.addEventListener('click', () => {
+  fieldMode = b.dataset.mode; document.querySelectorAll('#nFieldMode button').forEach(x => x.classList.toggle('on', x === b)); renderFields();
+}));
+document.getElementById('nFieldTableBtn').addEventListener('click', e => {
+  const t = document.getElementById('nFieldTable'), c = document.getElementById('nFieldChart'), show = t.style.display === 'none';
+  t.style.display = show ? 'block' : 'none'; c.style.display = show ? 'none' : 'block'; e.target.textContent = show ? '그래프로 보기' : '표로 보기';
+});
+
+// 2. 회사 언급: 선택한 달 순위 가로 막대 + 앞 몇 개월 하루 평균을 이 달 날 수로 환산한 눈금
+function renderEntities() {
+  const box = document.getElementById('nEntityChart'); box.innerHTML = '';
+  const hasBase = CUR.base_days > 0;
+  document.getElementById('nCompanyDesc').textContent = '선택한 달에 리포트 기사 제목에 나온 횟수.' +
+    (hasBase ? ` 세로 눈금은 앞 ${CUR.base_months}개월 하루 평균 x 이 달 ${CUR.days}일` : ' 앞 달 자료가 없어 비교 눈금 없음');
+  const list = CUR.companies.slice(0, 10), max = Math.max(1, ...list.map(c => Math.max(c.count, c.base || 0)));
+  const W = Math.max(box.clientWidth, 280), rowH = 22, labelW = 92, H = list.length * rowH + 6, plotW = W - labelW - 70;
+  const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, box);
+  list.forEach((c, i) => {
+    const y = i * rowH + 4;
+    svgEl('text', { x: 0, y: y + 12, class: 'val' }, svg).textContent = c.name;
+    svgEl('rect', { x: labelW, y: y + 3, width: plotW, height: 12, fill: 'var(--bar-bg)', rx: 2 }, svg);
+    if (c.count) svgEl('rect', { x: labelW, y: y + 3, width: Math.max(plotW * c.count / max, 3), height: 12, fill: 'var(--f-model)', rx: 2 }, svg);
+    if (c.base != null) svgEl('line', { x1: labelW + plotW * c.base / max, x2: labelW + plotW * c.base / max, y1: y, y2: y + 18, stroke: 'var(--marker)', 'stroke-width': 2 }, svg);
+    const d = c.base != null ? c.count - c.base : null;
+    svgEl('text', { x: labelW + plotW + 8, y: y + 12, class: 'val' }, svg).textContent =
+      `${c.count}` + (d == null ? '' : d >= 0.05 ? `  +${d.toFixed(1)}` : d <= -0.05 ? `  ${d.toFixed(1)}` : '');
+    hover(svgEl('rect', { x: 0, y, width: W, height: rowH, fill: 'transparent' }, svg),
+      `<div class="t">${CUR.month}</div>${c.name}: <b>${c.count}</b>건` + (c.base != null ? `<br>기준 ${c.base}건` : ''));
+  });
+  const rise = CUR.companies.filter(c => c.base != null && c.count >= 5 && c.count - c.base >= 3).sort((a, b) => (b.count - b.base) - (a.count - a.base));
+  document.getElementById('nEntityRise').innerHTML = !hasBase ? '' : '급상승: ' + (rise.length ? rise.slice(0, 4).map(c => `<b>${c.name}</b> ${c.count}건 (기준 ${c.base})`).join(', ') : '없음');
+}
+
+// 3. 여러 날 이어진 사안: 선택한 달을 축으로 한 타임라인
+let storyRows = [], storyAxis;
+function renderStories() {
+  const list = document.getElementById('nStoryList'); list.innerHTML = '';
+  legend('nStoryLegend', NEWS_INDEX.fields.filter(f => CUR.stories.some(s => s.field === f)));
+  if (!CUR.stories.length) { list.innerHTML = '<div class="empty-state">이 달에 3일 이상 이어진 사안 없음</div>'; storyRows = []; return; }
+  const axis = document.createElement('div'); axis.className = 'axis-row'; axis.innerHTML = '<div></div>'; list.appendChild(axis);
+  storyAxis = svgEl('svg', {}, axis);
+  storyRows = CUR.stories.map(s => {
+    const row = document.createElement('div'); row.className = 'story';
+    row.innerHTML = `<div><div class="story-title"><a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.title)}</a></div>
+      <div class="story-meta">${md(s.start)} - ${md(s.end)}, ${s.days.length}일, ${s.articles}건</div></div>`;
+    list.appendChild(row); return [svgEl('svg', {}, row), s];
+  });
+  drawStories();
+}
+function drawStories() {
+  if (!storyRows.length) return;
+  const t0 = new Date(CUR.range[0]).getTime(), t1 = new Date(CUR.range[1]).getTime(), dayMs = 864e5;
+  const W = storyAxis.getBoundingClientRect().width || 400, pad = 6;
+  const X = t => pad + (W - 2 * pad) * (Math.min(Math.max(t, t0), t1) - t0) / (t1 - t0);
+  storyAxis.innerHTML = ''; storyAxis.setAttribute('viewBox', `0 0 ${W} 18`);
+  for (let t = t0; t <= t1; t += dayMs) {
+    const d = new Date(t).getUTCDate();
+    if (d === 1 || d % 5 === 0) svgEl('text', { x: X(t), y: 12, 'text-anchor': 'middle' }, storyAxis).textContent = d + '일';
+  }
+  storyRows.forEach(([svg, s]) => {
+    svg.innerHTML = ''; svg.setAttribute('viewBox', `0 0 ${W} 22`);
+    svgEl('line', { x1: X(new Date(s.start).getTime()), x2: X(new Date(s.end).getTime()), y1: 11, y2: 11, stroke: FIELD_COLOR[s.field], 'stroke-width': 2, opacity: 0.6 }, svg);
+    s.days.filter(day => day.startsWith(CUR.month)).forEach(day => {
+      const items = s.items.filter(i => i.day === day), x = X(new Date(day).getTime());
+      svgEl('circle', { cx: x, cy: 11, r: 4, fill: FIELD_COLOR[s.field], stroke: 'var(--card)', 'stroke-width': 2 }, svg);
+      hover(svgEl('circle', { cx: x, cy: 11, r: 9, fill: 'transparent' }, svg),
+        `<div class="t">${day}</div>` + items.map(i => `- ${esc(i.title)} <span class="t">(${esc(i.source)})</span>`).join('<br>'));
+    });
+  });
+}
+
+let resizeTimer;
+addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (CUR && document.getElementById('panel-news').classList.contains('active')) { renderFields(); renderEntities(); drawStories(); } }, 150); });
+showTab(location.hash === '#news' ? 'news' : 'wiki');
 </script>
 </body>
 </html>
