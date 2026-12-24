@@ -93,7 +93,7 @@ description: 위키 지식 현황 분석
   /* 배경 선택(Dark/Light)에 따라 바뀌는 값. 밝은 배경은 같은 역할의 값을 밝은 배경용으로 바꾼 것 */
   :root {
     --row-line: rgba(26,34,24,.6); --grid: #1c261a; --tip-bg: #0b0e0b; --tip-shadow: rgba(0,0,0,.5);
-    --btn-border: rgba(255,255,255,.25); --btn-bg: rgba(255,255,255,.08); --btn-text: #d0d4e8; --marker: #c8d4c0;
+    --btn-border: rgba(255,255,255,.25); --btn-bg: rgba(255,255,255,.08); --btn-text: #d0d4e8;
     /* 뉴스 분야 색: dataviz 기본 팔레트의 파랑, 빨강, 초록, 노랑(어두운 배경 단계), 기타는 중립 회색 */
     --f-model: #338ced; --f-agent: #eb6263; --f-sec: #0aac23; --f-new: #d28e05; --f-etc: #6b756a;
     color-scheme: dark;
@@ -103,7 +103,7 @@ description: 위키 지식 현황 분석
     --text: #1f2a1c; --dim: #5f6f58; --accent: #2f7a2b; --accent2: #1f5c1c;
     --warn: #a87a00; --err: #c0392b; --bar-bg: #eaf0e7;
     --row-line: #edf1ea; --grid: #e4eae1; --tip-bg: #ffffff; --tip-shadow: rgba(0,0,0,.15);
-    --btn-border: #c9d3c5; --btn-bg: #f4f6f2; --btn-text: #2c3a28; --marker: #1f2a1c;
+    --btn-border: #c9d3c5; --btn-bg: #f4f6f2; --btn-text: #2c3a28;
     --f-model: #257de0; --f-agent: #ec4647; --f-sec: #008a17; --f-new: #f2a600; --f-etc: #9aa396;
     color-scheme: light;
   }
@@ -134,17 +134,10 @@ description: 위키 지식 현황 분석
   #panel-news .section-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:6px; }
   #panel-news .section-head .section-title { margin-bottom:0; padding-bottom:0; border-bottom:none; }
   #panel-news .section-desc { font-size:11px; color:var(--dim); margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border); }
-  #panel-news .link-btn { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--dim); background:none; border:none; cursor:pointer; }
-  #panel-news .link-btn:hover { color:var(--text); }
   #panel-news .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:11px; color:var(--text); margin-bottom:10px; }
   #panel-news .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px; }
   #panel-news svg text { font-family:'IBM Plex Mono',monospace; font-size:10px; fill:var(--dim); }
   #panel-news svg .val { fill:var(--text); }
-  #panel-news table th { text-align:right; padding:0 6px 6px; }
-  #panel-news table th:first-child, #panel-news table td:first-child { text-align:left; }
-  #panel-news table td { padding:5px 6px; }
-  #panel-news .rise { margin-top:12px; font-size:11px; color:var(--dim); }
-  #panel-news .rise b { color:var(--text); font-weight:500; }
   #panel-news .story, #panel-news .axis-row { display:grid; grid-template-columns:minmax(220px, 34%) 1fr; gap:12px; align-items:center; }
   #panel-news .story { padding:5px 0; border-bottom:1px solid var(--row-line); }
   #panel-news .story:last-child { border-bottom:none; }
@@ -225,20 +218,16 @@ description: 위키 지식 현황 분석
   <div class="n-grid">
     <div class="section">
       <div class="section-head">
-        <div class="section-title">Field Share by Month</div>
-        <div><span class="seg" id="nFieldMode"><button data-mode="report" class="on">리포트 전체</button><button data-mode="summary">요약만</button></span>
-          <button class="link-btn" id="nFieldTableBtn">표로 보기</button></div>
+        <div class="section-title">Field Share</div>
+        <span class="seg" id="nFieldMode"><button data-mode="report" class="on">리포트 전체</button><button data-mode="summary">요약만</button></span>
       </div>
-      <div class="section-desc">선택한 연도의 달별로 리포트에 실린 기사의 분야 비율</div>
-      <div class="legend" id="nFieldLegend"></div>
+      <div class="section-desc" id="nFieldDesc"></div>
       <div id="nFieldChart"></div>
-      <div id="nFieldTable" style="display:none"></div>
     </div>
     <div class="section">
       <div class="section-head"><div class="section-title">Company Mentions</div></div>
-      <div class="section-desc" id="nCompanyDesc"></div>
+      <div class="section-desc">선택한 달에 리포트 기사 제목에 나온 횟수 (상위 10)</div>
       <div id="nEntityChart"></div>
-      <div class="rise" id="nEntityRise"></div>
     </div>
   </div>
 
@@ -445,7 +434,7 @@ const FIELD_COLOR = { 'AI 모델':'var(--f-model)', 'AI 에이전트':'var(--f-a
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const tip = document.getElementById('tip');
 const nYear = document.getElementById('nYear'), nMonth = document.getElementById('nMonth');
-let NEWS_INDEX, NEWS_MONTHS, CUR, newsLoading, fieldMode = 'report';
+let NEWS_INDEX, CUR, newsLoading, fieldMode = 'report';
 const monthCache = {};
 
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -464,14 +453,13 @@ async function getJSON(path) { const r = await fetch(NEWS_BASE + path, { cache: 
 function loadNews() {
   if (newsLoading) return newsLoading;
   newsLoading = (async () => {
-    try { [NEWS_INDEX, NEWS_MONTHS] = await Promise.all([getJSON('index.json'), getJSON('months.json').then(d => d.months)]); }
+    try { NEWS_INDEX = await getJSON('index.json'); }
     catch (e) { newsFail('뉴스 통계를 불러오지 못함: ' + e.message); newsLoading = null; return; }
     if (!NEWS_INDEX.months.length) { newsFail('아직 통계가 없음'); return; }
     const years = [...new Set(NEWS_INDEX.months.map(m => m.month.slice(0, 4)))];
     nYear.innerHTML = years.slice().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
     nYear.value = years[years.length - 1];
     fillMonths(nYear.value);
-    legend('nFieldLegend', NEWS_INDEX.fields);
     await loadMonth();
   })();
   return newsLoading;
@@ -506,68 +494,45 @@ function newsCards() {
     <div class="card-val ${x.small ? 'small' : ''}">${x.val}</div><div class="card-sub">${x.sub}</div></div>`).join('');
 }
 
-// 1. 달별 분야 비중: 선택한 연도의 달, 100% 누적 세로 막대
+// 1. 분야 비중: 선택한 달의 분야별 건수와 비율, 가로 막대 (분야 순서와 색은 고정)
 function renderFields() {
-  const box = document.getElementById('nFieldChart'), table = document.getElementById('nFieldTable'); box.innerHTML = '';
-  const fields = NEWS_INDEX.fields, rows = NEWS_MONTHS.filter(m => m.month.startsWith(nYear.value) && m.has_field), sel = nMonth.value;
-  if (!rows.length) { box.innerHTML = '<div class="empty-state">이 연도는 분야 정보가 없음</div>'; table.innerHTML = ''; return; }
-  const W = Math.max(box.clientWidth, 320), H = 230, top = 8, bottom = 34, left = 34, right = 4;
+  const box = document.getElementById('nFieldChart'); box.innerHTML = '';
+  const fields = NEWS_INDEX.fields, counts = CUR.fields[fieldMode], total = fields.reduce((s, f) => s + counts[f], 0);
+  document.getElementById('nFieldDesc').textContent = `선택한 달에 리포트에 실린 기사의 분야별 비율 (${fieldMode === 'summary' ? '요약 ' : ''}${total}건)`;
+  if (!total) { box.innerHTML = '<div class="empty-state">이 달은 분야 정보가 없음</div>'; return; }
+  const max = Math.max(...fields.map(f => counts[f]));
+  const W = Math.max(box.clientWidth, 280), rowH = 34, labelW = 92, H = fields.length * rowH, plotW = W - labelW - 96;
   const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, box);
-  const ph = H - top - bottom, step = (W - left - right) / Math.max(rows.length, 6), bw = Math.min(56, step * 0.6);
-  [0, 25, 50, 75, 100].forEach(p => {
-    const y = top + ph * (1 - p / 100);
-    svgEl('line', { x1: left, x2: W - right, y1: y, y2: y, stroke: 'var(--grid)', 'stroke-width': 1 }, svg);
-    svgEl('text', { x: left - 6, y: y + 3, 'text-anchor': 'end' }, svg).textContent = p + '%';
+  fields.forEach((f, i) => {
+    const y = i * rowH + 8, pct = Math.round(counts[f] * 100 / total);
+    svgEl('text', { x: 0, y: y + 12, class: 'val' }, svg).textContent = f;
+    svgEl('rect', { x: labelW, y: y + 1, width: plotW, height: 16, fill: 'var(--bar-bg)', rx: 3 }, svg);
+    if (counts[f]) svgEl('rect', { x: labelW, y: y + 1, width: Math.max(plotW * counts[f] / max, 3), height: 16, fill: FIELD_COLOR[f], rx: 3 }, svg);
+    svgEl('text', { x: labelW + plotW + 10, y: y + 13, class: 'val' }, svg).textContent = `${pct}%  ${counts[f]}건`;
+    hover(svgEl('rect', { x: 0, y: y - 6, width: W, height: rowH, fill: 'transparent' }, svg),
+      `<div class="t">${CUR.month}</div>${f}: <b>${counts[f]}</b>건, ${pct}%`);
   });
-  rows.forEach((r, i) => {
-    const counts = r[fieldMode], total = fields.reduce((s, f) => s + counts[f], 0) || 1, x = left + step * i + (step - bw) / 2;
-    let acc = 0;
-    fields.forEach(f => {
-      if (!counts[f]) return;
-      const h = ph * counts[f] / total, y = top + ph - ph * (acc + counts[f]) / total;
-      const rect = svgEl('rect', { x, y: y + 1, width: bw, height: Math.max(h - 2, 0.5), fill: FIELD_COLOR[f], rx: 2, opacity: r.month !== sel ? 0.7 : 1 }, svg);
-      hover(rect, `<div class="t">${r.month}</div>${f}: <b>${counts[f]}</b>건, ${Math.round(counts[f] * 100 / total)}%`);
-      acc += counts[f];
-    });
-    const label = svgEl('text', { x: x + bw / 2, y: H - bottom + 16, 'text-anchor': 'middle' }, svg);
-    label.textContent = Number(r.month.slice(5)) + '월';
-    if (r.month === sel) label.setAttribute('class', 'val');
-  });
-  table.innerHTML = `<table><tr><th>월</th>${fields.map(f => `<th>${f}</th>`).join('')}<th>합계</th></tr>` +
-    rows.map(r => { const c = r[fieldMode], t = fields.reduce((s, f) => s + c[f], 0) || 1;
-      return `<tr><td>${r.month}</td>${fields.map(f => `<td>${c[f]} (${Math.round(c[f] * 100 / t)}%)</td>`).join('')}<td>${t}</td></tr>`; }).join('') + '</table>';
 }
 document.querySelectorAll('#nFieldMode button').forEach(b => b.addEventListener('click', () => {
   fieldMode = b.dataset.mode; document.querySelectorAll('#nFieldMode button').forEach(x => x.classList.toggle('on', x === b)); renderFields();
 }));
-document.getElementById('nFieldTableBtn').addEventListener('click', e => {
-  const t = document.getElementById('nFieldTable'), c = document.getElementById('nFieldChart'), show = t.style.display === 'none';
-  t.style.display = show ? 'block' : 'none'; c.style.display = show ? 'none' : 'block'; e.target.textContent = show ? '그래프로 보기' : '표로 보기';
-});
 
-// 2. 회사 언급: 선택한 달 순위 가로 막대 + 앞 몇 개월 하루 평균을 이 달 날 수로 환산한 눈금
+// 2. 회사 언급: 선택한 달에 리포트 기사 제목에 나온 횟수, 많은 순 가로 막대
 function renderEntities() {
   const box = document.getElementById('nEntityChart'); box.innerHTML = '';
-  const hasBase = CUR.base_days > 0;
-  document.getElementById('nCompanyDesc').textContent = '선택한 달에 리포트 기사 제목에 나온 횟수.' +
-    (hasBase ? ` 세로 눈금은 앞 ${CUR.base_months}개월 하루 평균 x 이 달 ${CUR.days}일` : ' 앞 달 자료가 없어 비교 눈금 없음');
-  const list = CUR.companies.slice(0, 10), max = Math.max(1, ...list.map(c => Math.max(c.count, c.base || 0)));
-  const W = Math.max(box.clientWidth, 280), rowH = 22, labelW = 92, H = list.length * rowH + 6, plotW = W - labelW - 70;
+  const list = CUR.companies.slice(0, 10);
+  if (!list.length) { box.innerHTML = '<div class="empty-state">이 달은 언급된 회사가 없음</div>'; return; }
+  const max = Math.max(1, ...list.map(c => c.count));
+  const W = Math.max(box.clientWidth, 280), rowH = 22, labelW = 92, H = list.length * rowH + 6, plotW = W - labelW - 48;
   const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, box);
   list.forEach((c, i) => {
     const y = i * rowH + 4;
     svgEl('text', { x: 0, y: y + 12, class: 'val' }, svg).textContent = c.name;
     svgEl('rect', { x: labelW, y: y + 3, width: plotW, height: 12, fill: 'var(--bar-bg)', rx: 2 }, svg);
-    if (c.count) svgEl('rect', { x: labelW, y: y + 3, width: Math.max(plotW * c.count / max, 3), height: 12, fill: 'var(--f-model)', rx: 2 }, svg);
-    if (c.base != null) svgEl('line', { x1: labelW + plotW * c.base / max, x2: labelW + plotW * c.base / max, y1: y, y2: y + 18, stroke: 'var(--marker)', 'stroke-width': 2 }, svg);
-    const d = c.base != null ? c.count - c.base : null;
-    svgEl('text', { x: labelW + plotW + 8, y: y + 12, class: 'val' }, svg).textContent =
-      `${c.count}` + (d == null ? '' : d >= 0.05 ? `  +${d.toFixed(1)}` : d <= -0.05 ? `  ${d.toFixed(1)}` : '');
-    hover(svgEl('rect', { x: 0, y, width: W, height: rowH, fill: 'transparent' }, svg),
-      `<div class="t">${CUR.month}</div>${c.name}: <b>${c.count}</b>건` + (c.base != null ? `<br>기준 ${c.base}건` : ''));
+    svgEl('rect', { x: labelW, y: y + 3, width: Math.max(plotW * c.count / max, 3), height: 12, fill: 'var(--f-model)', rx: 2 }, svg);
+    svgEl('text', { x: labelW + plotW + 8, y: y + 12, class: 'val' }, svg).textContent = c.count;
+    hover(svgEl('rect', { x: 0, y, width: W, height: rowH, fill: 'transparent' }, svg), `<div class="t">${CUR.month}</div>${c.name}: <b>${c.count}</b>건`);
   });
-  const rise = CUR.companies.filter(c => c.base != null && c.count >= 5 && c.count - c.base >= 3).sort((a, b) => (b.count - b.base) - (a.count - a.base));
-  document.getElementById('nEntityRise').innerHTML = !hasBase ? '' : '급상승: ' + (rise.length ? rise.slice(0, 4).map(c => `<b>${c.name}</b> ${c.count}건 (기준 ${c.base})`).join(', ') : '없음');
 }
 
 // 3. 여러 날 이어진 사안: 선택한 달을 축으로 한 타임라인
