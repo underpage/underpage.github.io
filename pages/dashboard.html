@@ -96,6 +96,7 @@ description: 위키 지식 현황 분석
     --btn-border: rgba(255,255,255,.25); --btn-bg: rgba(255,255,255,.08); --btn-text: #d0d4e8;
     /* 뉴스 분야 색: dataviz 기본 팔레트의 파랑, 빨강, 초록, 노랑(어두운 배경 단계), 기타는 중립 회색 */
     --f-model: #338ced; --f-agent: #eb6263; --f-sec: #0aac23; --f-new: #d28e05; --f-etc: #6b756a;
+    --marker-band: rgba(126,200,122,.35);
     color-scheme: dark;
   }
   :root[data-theme="light"] {
@@ -105,6 +106,7 @@ description: 위키 지식 현황 분석
     --row-line: #edf1ea; --grid: #e4eae1; --tip-bg: #ffffff; --tip-shadow: rgba(0,0,0,.15);
     --btn-border: #c9d3c5; --btn-bg: #f4f6f2; --btn-text: #2c3a28;
     --f-model: #257de0; --f-agent: #ec4647; --f-sec: #008a17; --f-new: #f2a600; --f-etc: #9aa396;
+    --marker-band: #fff829;
     color-scheme: light;
   }
   .tool-back { border-color:var(--btn-border); background:var(--btn-bg); color:var(--btn-text); }
@@ -117,10 +119,14 @@ description: 위키 지식 현황 분석
   .filters select { border-radius:3px; }
 
   /* Tabs */
-  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--border); margin-bottom:24px; }
-  .tab { font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--dim);
-    padding:8px 16px; border:1px solid transparent; border-bottom:none; border-radius:3px 3px 0 0; cursor:pointer; background:none; }
-  .tab.active { color:var(--accent2); border-color:var(--border); background:var(--card); }
+  /* 탭: 글자는 도구 페이지 규칙(tools.css의 IBM Plex Mono, 대문자, 자간 .12em), 선택 표시는 블로그 규칙(글자 뒤 형광펜 띠,
+     common.css의 news-year-list, category-list와 같은 모양). 밝은 배경은 블로그 노랑 #fff829, 어두운 배경은 강조색을 옅게 */
+  .tabs { display:flex; gap:26px; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:28px; }
+  .tab { position:relative; z-index:0; padding:0 4px; background:none; border:none; cursor:pointer;
+    font-family:'IBM Plex Mono',monospace; font-size:16px; font-weight:500; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
+  .tab:hover { color:var(--text); }
+  .tab.active { color:var(--text); pointer-events:none; }
+  .tab.active::after { content:''; position:absolute; left:0; right:0; bottom:1px; height:8px; background:var(--marker-band); z-index:-1; }
   .tab-panel { display:none; } .tab-panel.active { display:block; }
 
   /* News 탭 (월 단위 통계, JSON은 ai-news-pipeline 저장소 archive/dashboard/) */
