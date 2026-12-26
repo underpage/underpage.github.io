@@ -271,6 +271,15 @@ button:focus {color:#fff;background:#111;}
 .news-month-list li button:focus {color:#fff;background:#111;}
 .news-month-list li button.on {color:#111;font-weight:600;background:#fff829;pointer-events:none;}
 
+/* 날짜 정렬: 달 안의 날짜 순서만 바꾼다 (기본은 1일부터 오름차순) */
+.news-sort {margin-top:10px;font-size:0;text-align:right;}
+.news-sort button {padding:0 4px;color:#666;font-weight:200;font-size:13px;}
+.news-sort button + button::before {content:"|";margin-right:8px;color:#ccc;font-weight:200;}
+.news-sort button:hover {background:#f5f5f5;}
+.news-sort button:focus {color:#fff;background:#111;}
+/* 누른 직후 포커스 배경(#111)이 남으면 검정 글자가 안 보이므로 on은 배경을 비운다 */
+.news-sort button.on, .news-sort button.on:focus {color:#111;font-weight:600;background:transparent;pointer-events:none;}
+
 @media screen and (max-width:600px) {
   .news-tab-wrap {margin-bottom:20px;}
   .news-year-list li button {font-size:18px;}

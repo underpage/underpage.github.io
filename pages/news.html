@@ -40,6 +40,12 @@ keywords: news, ai news, AI 뉴스, 뉴스 아카이브, 데일리 뉴스
         {% endfor %}
       </ul>
       {% endfor %}
+
+      <h3 class="hide">날짜 정렬</h3>
+      <div class="news-sort" id="newsSort">
+        <button type="button" data-order="asc" class="on">오래된 순</button>
+        <button type="button" data-order="desc">최신 순</button>
+      </div>
     </div>
 
     {% for month in site.data.news_items %}

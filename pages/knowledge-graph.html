@@ -13,10 +13,26 @@ description: 블로그 문서 지식 그래프
 <link rel="icon" href="/assets/img/favicon.ico" type="image/x-icon">
 <link rel="stylesheet" href="/assets/css/tools.css">
 <style>
-  :root { --bg:#040508; --text:#d0d4e8; --text-dim:#7880a0; --accent:#7aa3f0; --grid:#0a0b14; }
+  /* 배경 선택(Dark/Light). 대시보드(pages/dashboard.html)와 같은 data-theme 속성과 저장 키를 쓴다 */
+  :root { --bg:#040508; --text:#d0d4e8; --text-dim:#7880a0; --accent:#7aa3f0; --grid:#0a0b14; --grid-op:.5;
+    --ui-fade:rgba(4,5,8,.98); --tip-bg:rgba(4,5,8,.97); --tip-border:#1e2240; --tip-shadow:none; --tip-title:#d0d4f0;
+    --tag-border:#2a2d4a; --tip-time:#6870a0; --lf:#f0f4ff; --lx:#8898d8; --lk:#3a6868; --glow:.28;
+    --all-br:#6870a0; --all-fg:#9098c0; --seg-bg:transparent; --seg-on:#d0d4e8; }
+  :root[data-theme="light"] { --bg:#f4f6f2; --text:#1f2a1c; --text-dim:#5f6f58; --accent:#2f7a2b; --grid:#e6ebe2; --grid-op:.7;
+    --ui-fade:rgba(244,246,242,.98); --tip-bg:#ffffff; --tip-border:#dbe3d7; --tip-shadow:0 4px 14px rgba(0,0,0,.15); --tip-title:#1f2a1c;
+    --tag-border:#c9d3c5; --tip-time:#5f6f58; --lf:#6f7f69; --lx:#7a8794; --lk:#8fa8a8; --glow:.16;
+    --all-br:#c9d3c5; --all-fg:#5f6f58; --seg-bg:#ffffff; --seg-on:#1f5c1c; }
+  /* 공용 tools.css의 Index 버튼은 어두운 배경용이라 밝은 배경에서만 이 페이지에서 덮어쓴다 */
+  :root[data-theme="light"] .tool-back { border:1px solid #c9d3c5; background:#ffffff; color:#1f2a1c; }
+  :root[data-theme="light"] .tool-back:hover { background:#eef2ec; border-color:#2f7a2b; color:#1f5c1c; }
+  #allbtn { border-color:var(--all-br); color:var(--all-fg); }
+  .seg { display:inline-flex; margin-left:auto; }
+  .seg button { font-family:'IBM Plex Mono',monospace; font-size:10px; padding:3px 9px; background:var(--seg-bg); color:var(--text-dim); border:1px solid var(--all-br); cursor:pointer; }
+  .seg button:first-child { border-radius:3px 0 0 3px; } .seg button:last-child { border-radius:0 3px 3px 0; border-left:none; }
+  .seg button.on { color:var(--seg-on); border-color:var(--text-dim); }
   body { background:var(--bg); color:var(--text); font-family:'Noto Sans KR',sans-serif; overflow:hidden; width:100vw; height:100vh; }
-  body::before { content:''; position:fixed; inset:0; background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px); background-size:48px 48px; pointer-events:none; opacity:0.5; }
-  #ui { position:fixed; top:0; left:0; right:0; display:flex; align-items:center; gap:14px; padding:36px 24px; background:linear-gradient(180deg,rgba(4,5,8,.98) 0%,transparent 100%); z-index:20; flex-wrap:wrap; }
+  body::before { content:''; position:fixed; inset:0; background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px); background-size:48px 48px; pointer-events:none; opacity:var(--grid-op); z-index:-1; }
+  #ui { position:fixed; top:0; left:0; right:0; display:flex; align-items:center; gap:14px; padding:36px 24px; background:linear-gradient(180deg,var(--ui-fade) 0%,transparent 100%); z-index:20; flex-wrap:wrap; }
   #filters { display:flex; gap:5px; flex-wrap:wrap; }
   .fbtn { font-family:'IBM Plex Mono',monospace; font-size:9px; padding:2px 8px; border-radius:2px; border:1px solid; background:transparent; cursor:pointer; letter-spacing:.05em; opacity:.4; transition:opacity .15s; }
   .fbtn.active { opacity:1; }
@@ -24,20 +40,20 @@ description: 블로그 문서 지식 그래프
   #legend { position:fixed; bottom:14px; left:14px; display:flex; flex-direction:column; gap:4px; z-index:20; max-height:50vh; overflow:hidden; }
   .leg { display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--text-dim); }
   .legdot { width:6px; height:6px; border-radius:50%; border:1.5px solid; flex-shrink:0; }
-  #tip { position:fixed; pointer-events:none; background:rgba(4,5,8,.97); border:1px solid #1e2240; padding:10px 13px; border-radius:4px; font-size:11px; line-height:1.7; max-width:250px; z-index:30; display:none; }
-  #tip .tt { font-weight:500; font-size:12px; color:#d0d4f0; margin-bottom:3px; }
+  #tip { position:fixed; pointer-events:none; background:var(--tip-bg); border:1px solid var(--tip-border); box-shadow:var(--tip-shadow); padding:10px 13px; border-radius:4px; font-size:11px; line-height:1.7; max-width:250px; z-index:30; display:none; }
+  #tip .tt { font-weight:500; font-size:12px; color:var(--tip-title); margin-bottom:3px; }
   #tip .td { color:var(--text-dim); font-size:10px; }
   #tip .tg { margin-top:4px; display:flex; gap:3px; flex-wrap:wrap; }
-  #tip .tag { font-family:'IBM Plex Mono',monospace; font-size:9px; padding:1px 5px; border-radius:2px; border:1px solid #2a2d4a; color:var(--text-dim); }
-  #tip .tm { font-family:'IBM Plex Mono',monospace; font-size:9px; color:#6870a0; margin-top:3px; }
+  #tip .tag { font-family:'IBM Plex Mono',monospace; font-size:9px; padding:1px 5px; border-radius:2px; border:1px solid var(--tag-border); color:var(--text-dim); }
+  #tip .tm { font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--tip-time); margin-top:3px; }
   svg { width:100vw; height:100vh; }
-  .lf { stroke:#f0f4ff; stroke-width:1.8; fill:none; }
-  .lx { stroke:#8898d8; stroke-width:2; fill:none; stroke-dasharray:0 7; stroke-linecap:round; }
-  .lk { stroke:#3a6868; stroke-width:1; fill:none; stroke-dasharray:1 5; }
+  .lf { stroke:var(--lf); stroke-width:1.8; fill:none; }
+  .lx { stroke:var(--lx); stroke-width:2; fill:none; stroke-dasharray:0 7; stroke-linecap:round; }
+  .lk { stroke:var(--lk); stroke-width:1; fill:none; stroke-dasharray:1 5; }
   .ng { cursor:pointer; }
-  .nglow { filter:blur(9px); opacity:.28; pointer-events:none; }
+  .nglow { filter:blur(9px); opacity:var(--glow); pointer-events:none; }
   .nl { font-family:'Noto Sans KR',sans-serif; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
-  .ns { font-family:'IBM Plex Mono',monospace; fill:#5a6080; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
+  .ns { font-family:'IBM Plex Mono',monospace; fill:var(--text-dim); text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
   @keyframes pulse { 0%,100%{opacity:.1} 50%{opacity:.25} }
   .pulse { animation:pulse 4s ease-in-out infinite; }
   @keyframes fi { from{opacity:0} to{opacity:1} }
@@ -50,8 +66,9 @@ description: 블로그 문서 지식 그래프
   <div class="tool-title">// Knowledge Graph</div>
   <a class="tool-back" href="/">&#8592; Index</a>
   <div id="filters">
-    <button class="fbtn active" id="allbtn" style="border-color:#6870a0;color:#9098c0;" onclick="resetAll()">ALL</button>
+    <button class="fbtn active" id="allbtn" onclick="resetAll()">ALL</button>
   </div>
+  <span class="seg" id="themeSel"><button data-theme="dark">Dark</button><button data-theme="light">Light</button></span>
 </div>
 <div id="legend"></div>
 <div id="stats"></div>
@@ -65,30 +82,64 @@ const FC = {
   os:            {bg:'#1a1a42',br:'#9898ff',lb:'OS'},
   data:          {bg:'#0a2020',br:'#5ecec4',lb:'Data'},
   information:   {bg:'#241c08',br:'#e8c450',lb:'Information'},
+  knowledge:     {bg:'#2a140a',br:'#f09060',lb:'Knowledge'},
   program:       {bg:'#182818',br:'#72d872',lb:'Program'},
   language:      {bg:'#182008',br:'#b8e030',lb:'Language'},
   framework:     {bg:'#0e2018',br:'#60e890',lb:'Framework'},
   web:           {bg:'#1a2208',br:'#d0e838',lb:'Web'},
-  mobile:        {bg:'#2a2010',br:'#ffd740',lb:'Mobile'},
   network:       {bg:'#0c1e38',br:'#5898f0',lb:'Network'},
   virtualization:{bg:'#1c1030',br:'#a870e0',lb:'Virtualization'},
   container:     {bg:'#200838',br:'#d858f8',lb:'Container'},
   cloud:         {bg:'#0a0a30',br:'#5080ff',lb:'Cloud'},
-  cloude:        {bg:'#0a0a30',br:'#5080ff',lb:'Cloud'},
   protocol:      {bg:'#082028',br:'#38e0b0',lb:'Protocol'},
   security:      {bg:'#301414',br:'#ff6b68',lb:'Security'},
   infra:         {bg:'#281e10',br:'#ffb740',lb:'Infra'},
   software:      {bg:'#0a2010',br:'#58d878',lb:'SW Eng'},
   enterprise:    {bg:'#280818',br:'#e83870',lb:'Enterprise'},
-  systems:       {bg:'#0a2018',br:'#50d888',lb:'Systems'},
+  system:        {bg:'#0a2018',br:'#50d888',lb:'System'},
   ict:           {bg:'#14082a',br:'#c050f0',lb:'ICT'},
   ai:            {bg:'#200828',br:'#f038b0',lb:'AI'},
   tool:          {bg:'#201a08',br:'#f0d038',lb:'Tool'},
+  setup:         {bg:'#201a12',br:'#c0a080',lb:'Setup'},
+  foundation:    {bg:'#0e1a14',br:'#98d8b0',lb:'Foundation'},
   standard:      {bg:'#180828',br:'#e040d0',lb:'Standard'},
   mathematics:   {bg:'#082828',br:'#58f0c8',lb:'Math'},
 };
 const DC = {bg:'#202020',br:'#888898',lb:'Other'};
-const gc = f => FC[f]||DC;
+// 밝은 배경용: 같은 색상 계열에서 테두리와 글자는 진하게, 배경은 아주 옅게. 위 FC에 분야를 더하면 여기에도 더한다
+const FC_LIGHT = {
+  computing:     {bg:'#def5fc',br:'#0b86ac',lb:'Computing'},
+  computer:      {bg:'#e4defc',br:'#2a0bac',lb:'Computer'},
+  os:            {bg:'#ddddfd',br:'#0505b3',lb:'OS'},
+  data:          {bg:'#e5f6f4',br:'#2d8a82',lb:'Data'},
+  information:   {bg:'#f9f4e1',br:'#846a15',lb:'Information'},
+  knowledge:     {bg:'#fae9e0',br:'#a44414',lb:'Knowledge'},
+  program:       {bg:'#e4f6e4',br:'#2a8d2a',lb:'Program'},
+  language:      {bg:'#f4f9e1',br:'#6a8217',lb:'Language'},
+  framework:     {bg:'#e1f9ea',br:'#1b9d49',lb:'Framework'},
+  web:           {bg:'#f6fae0',br:'#768613',lb:'Web'},
+  network:       {bg:'#e0ebfb',br:'#1350a5',lb:'Network'},
+  virtualization:{bg:'#ede3f7',br:'#5c2494',lb:'Virtualization'},
+  container:     {bg:'#f6defc',br:'#8c0cac',lb:'Container'},
+  cloud:         {bg:'#dde6fd',br:'#0534b3',lb:'Cloud'},
+  protocol:      {bg:'#e1f9f2',br:'#1c9c77',lb:'Protocol'},
+  security:      {bg:'#fddedd',br:'#b30805',lb:'Security'},
+  infra:         {bg:'#fdf1dd',br:'#b37105',lb:'Infra'},
+  software:      {bg:'#e3f7e8',br:'#269241',lb:'SW Eng'},
+  enterprise:    {bg:'#fae0e9',br:'#a11743',lb:'Enterprise'},
+  system:        {bg:'#e3f7eb',br:'#249352',lb:'System'},
+  ict:           {bg:'#f3e0fb',br:'#7912a5',lb:'ICT'},
+  ai:            {bg:'#fbdff1',br:'#a71173',lb:'AI'},
+  tool:          {bg:'#fbf6df',br:'#8b750e',lb:'Tool'},
+  setup:         {bg:'#f3ede8',br:'#795c3e',lb:'Setup'},
+  foundation:    {bg:'#e6f4eb',br:'#348352',lb:'Foundation'},
+  standard:      {bg:'#f9e2f6',br:'#9b1d8e',lb:'Standard'},
+  mathematics:   {bg:'#e0fbf4',br:'#13a57e',lb:'Math'},
+};
+const DC_LIGHT = {bg:'#ececee',br:'#565662',lb:'Other'};
+const EMPTY = { dark:{bg:'#181820',fg:'#6068a0'}, light:{bg:'#eceee9',fg:'#8a9585'} };
+let THEME = 'dark';
+const gc = f => THEME==='light' ? (FC_LIGHT[f]||FC[f]||DC_LIGHT) : (FC[f]||DC);
 
 const nodes=[], links=[], crossLinks=[], nm={};
 const NOW = new Date();
@@ -102,6 +153,7 @@ function flatten(posts, parentUrl, parentFolder, depth) {
       const idx = (item.posts||[]).find(p=>p.filename==='index');
       const n = {
         id: item.url,
+        docId: idx?.id,
         label: idx?.title || item.folder,
         tags: idx?.tags||null,
         modified_time: idx?.modified_time||null,
@@ -121,6 +173,7 @@ function flatten(posts, parentUrl, parentFolder, depth) {
       if(!item.filename || item.filename==='index' || item.filename==='@' || item.filename==='@@') return;
       const n = {
         id: item.url,
+        docId: item.id,
         label: item.title || item.filename,
         tags: item.tags,
         ttl_tags: item.ttl_tags,
@@ -146,7 +199,7 @@ function buildGraph(RAW) {
   RAW.forEach(f => {
     const idx = (f.posts||[]).find(p=>p.filename==='index');
     const n = {
-      id:f.url, label:idx?.title||f.folder,
+      id:f.url, docId:idx?.id, label:idx?.title||f.folder,
       tags:idx?.tags||null,
       modified_time:idx?.modified_time||null,
       topFolder:f.folder, isRoot:true, isIndex:true, isEmpty:false,
@@ -162,6 +215,8 @@ function buildGraph(RAW) {
   });
 
   const idToUrl = {};
+  // {::comment}에 선언된 id가 우선한다. 선언이 없는 문서만 경로에서 역산한다
+  nodes.forEach(n => { if(n.docId && !idToUrl[n.docId]) idToUrl[n.docId] = n.id; });
   nodes.forEach(n => {
     const parts = n.id.split('/');
     const fn = parts[parts.length - 1] === 'index.md'
@@ -169,7 +224,6 @@ function buildGraph(RAW) {
       : parts[parts.length - 1].replace('.md', '');
     if(!idToUrl[fn]) idToUrl[fn] = n.id;
   });
-  if(idToUrl['cloude'] && !idToUrl['cloud']) idToUrl['cloud'] = idToUrl['cloude'];
   crossLinks.forEach(cl => {
     const t = idToUrl[cl.targetId];
     if(t) links.push({source:cl.sourceUrl, target:t, type:cl.type});
@@ -213,7 +267,7 @@ function buildGraph(RAW) {
   const legDiv=document.getElementById('legend');
   topF.forEach(f=>{
     const c=gc(f);
-    legDiv.innerHTML+=`<div class="leg"><div class="legdot" style="border-color:${c.br};background:${c.bg}"></div>${c.lb}</div>`;
+    legDiv.innerHTML+=`<div class="leg"><div class="legdot" data-f="${f}" style="border-color:${c.br};background:${c.bg}"></div>${c.lb}</div>`;
   });
 
   const W=window.innerWidth, H=window.innerHeight;
@@ -313,7 +367,7 @@ function buildGraph(RAW) {
     g.append('rect')
       .attr('width',rw).attr('height',rh)
       .attr('x',-rw/2).attr('y',-rh/2)
-      .attr('rx',4)
+      .attr('rx',4).attr('class','nbox')
       .attr('fill',(d.isEmpty&&!d.isFolder)?'#181820':d.color.bg)
       .attr('stroke',d.color.br)
       .attr('stroke-width',d.isRoot?1.5:(d.isFolder||d.isIndex)?1.2:0.6)
@@ -322,6 +376,8 @@ function buildGraph(RAW) {
       .attr('y',0).attr('font-size',`${tfs}px`)
       .attr('fill',(d.isEmpty&&!d.isFolder)?'#6068a0':d.color.br).text(lbl);
   });
+
+  paint();
 
   sim.force('collision',d3.forceCollide().radius(d=>d.boxW?Math.sqrt(d.boxW*d.boxW+d.boxH*d.boxH)+6:d.size*1.8+10));
 
@@ -352,6 +408,30 @@ function handleClick(d) {
   highlighted = highlighted===d.id ? null : d.id;
   upd();
 }
+
+// 현재 배경에 맞게 노드, 필터 버튼, 범례 색을 다시 칠한다 (그래프를 처음 그린 뒤와 배경을 바꿀 때)
+function paint() {
+  if(ng) ng.each(function(d){
+    const c=gc(d.topFolder), e=EMPTY[THEME], empty=d.isEmpty&&!d.isFolder, g=d3.select(this);
+    g.selectAll('.pulse').attr('stroke',c.br);
+    g.selectAll('.nglow').attr('fill',c.br);
+    g.select('.nbox').attr('fill',empty?e.bg:c.bg).attr('stroke',c.br);
+    g.select('.nl').attr('fill',empty?e.fg:c.br);
+  });
+  document.querySelectorAll('.fbtn[data-f]').forEach(b=>{ const c=gc(b.dataset.f); b.style.borderColor=c.br; b.style.color=c.br; });
+  document.querySelectorAll('.legdot[data-f]').forEach(dot=>{ const c=gc(dot.dataset.f); dot.style.borderColor=c.br; dot.style.background=c.bg; });
+}
+
+function setTheme(theme) {
+  THEME = theme==='light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', THEME);
+  document.querySelectorAll('#themeSel button').forEach(b=>b.classList.toggle('on', b.dataset.theme===THEME));
+  try { localStorage.setItem('dashboard-theme', THEME); } catch(e) {}
+  paint();
+}
+document.querySelectorAll('#themeSel button').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.theme)));
+{ let saved=null; try { saved=localStorage.getItem('dashboard-theme'); } catch(e) {}
+  setTheme(new URLSearchParams(location.search).get('theme') || saved || 'dark'); }
 
 function resetAll() {
   highlighted = null;

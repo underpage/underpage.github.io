@@ -3,16 +3,21 @@ const defaultOptions = {
   getMonthLists: () => document.querySelectorAll('.news-month-list'),
   getMonthButtons: () => document.querySelectorAll('.news-month-list button'),
   getListContainers: () => document.querySelectorAll('.news-content-wrap'),
+  getSortButtons: () => document.querySelectorAll('#newsSort button'),
 };
+
+// 고른 날짜 순서를 기억하는 키. 값은 'asc'(오래된 순, 기본) 또는 'desc'(최신 순)
+const SORT_KEY = 'news-sort-order';
 
 export function createNewsTab(customOptions = {}) {
   const options = { ...defaultOptions, ...customOptions };
-  const { getYearButtons, getMonthLists, getMonthButtons, getListContainers } = options;
+  const { getYearButtons, getMonthLists, getMonthButtons, getListContainers, getSortButtons } = options;
 
   const $yearButtons = getYearButtons();
   const $monthLists = getMonthLists();
   const $monthButtons = getMonthButtons();
   const $listContainers = getListContainers();
+  const $sortButtons = getSortButtons();
 
   const defaultYear = () => $yearButtons[0]?.dataset.year;
 
@@ -55,6 +60,31 @@ export function createNewsTab(customOptions = {}) {
     syncHash(monthId);
   };
 
+  // 각 달 목록의 날짜 순서를 바꾼다. 기준은 항목의 <time datetime="YYYY-MM-DD"> 값
+  const applySort = (order) => {
+    const desc = order === 'desc';
+    $listContainers.forEach(container => {
+      const $list = container.querySelector('.default-post-list');
+      if(!$list) return;
+      const items = [...$list.children];
+      const dateOf = el => el.querySelector('time')?.getAttribute('datetime') || '';
+      items.sort((a, b) => desc ? dateOf(b).localeCompare(dateOf(a)) : dateOf(a).localeCompare(dateOf(b)));
+      items.forEach(el => $list.appendChild(el));
+    });
+    $sortButtons.forEach(el => el.classList.toggle('on', el.dataset.order === (desc ? 'desc' : 'asc')));
+  };
+
+  const handleSortClick = (e) => {
+    const order = e.currentTarget.dataset.order;
+    applySort(order);
+    // 저장소를 못 쓰는 환경(사생활 보호 모드 등)에서는 정렬만 하고 기억하지 않는다
+    try { localStorage.setItem(SORT_KEY, order); } catch (err) { /* 무시 */ }
+  };
+
+  const savedSort = () => {
+    try { return localStorage.getItem(SORT_KEY); } catch (err) { return null; }
+  };
+
   const syncHash = (monthId) => {
     if(!monthId) return null;
     history.replaceState(null, '', `${location.pathname}#${monthId}`);
@@ -79,6 +109,11 @@ export function createNewsTab(customOptions = {}) {
 
     $yearButtons.forEach(el => el.addEventListener('click', handleYearClick));
     $monthButtons.forEach(el => el.addEventListener('click', handleMonthClick));
+    $sortButtons.forEach(el => el.addEventListener('click', handleSortClick));
+
+    if(savedSort() === 'desc') {
+      applySort('desc');
+    }
 
     window.addEventListener('hashchange', applyHash);
 
