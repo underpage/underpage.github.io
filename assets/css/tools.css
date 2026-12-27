@@ -47,3 +47,58 @@
   border-color: rgba(255,255,255,.5);
   color: #fff;
 }
+
+/* 배경 선택(Dark/Light): 페이지가 <html data-theme="light">로 밝은 배경을 고르면 공통 요소도 밝은 색으로 바꾼다 */
+:root[data-theme="light"] .tool-back {
+  border-color: #c9d3c5;
+  background: #ffffff;
+  color: #1f2a1c;
+}
+
+:root[data-theme="light"] .tool-back:hover {
+  background: #eef2ec;
+  border-color: #2f7a2b;
+  color: #1f5c1c;
+}
+
+/* 배경 선택 버튼 (nav 오른쪽 끝). 선택 처리와 저장은 각 페이지 스크립트의 setTheme */
+.tool-theme {
+  display: inline-flex;
+  margin-left: auto;
+}
+
+.tool-theme button {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border: 1px solid rgba(255,255,255,.25);
+  background: transparent;
+  color: #8a90a8;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.tool-theme button:first-child { border-radius: 3px 0 0 3px; }
+.tool-theme button:last-child { border-radius: 0 3px 3px 0; border-left: none; }
+.tool-theme button:hover { color: #fff; }
+
+.tool-theme button.on {
+  background: rgba(255,255,255,.08);
+  border-color: rgba(255,255,255,.5);
+  color: #d0d4e8;
+}
+
+:root[data-theme="light"] .tool-theme button {
+  border-color: #c9d3c5;
+  background: #ffffff;
+  color: #5f6f58;
+}
+
+:root[data-theme="light"] .tool-theme button:hover { color: #1f2a1c; }
+
+:root[data-theme="light"] .tool-theme button.on {
+  background: #eef2ec;
+  border-color: #2f7a2b;
+  color: #1f2a1c;
+}

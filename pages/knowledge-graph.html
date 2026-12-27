@@ -17,19 +17,12 @@ description: 블로그 문서 지식 그래프
   :root { --bg:#040508; --text:#d0d4e8; --text-dim:#7880a0; --accent:#7aa3f0; --grid:#0a0b14; --grid-op:.5;
     --ui-fade:rgba(4,5,8,.98); --tip-bg:rgba(4,5,8,.97); --tip-border:#1e2240; --tip-shadow:none; --tip-title:#d0d4f0;
     --tag-border:#2a2d4a; --tip-time:#6870a0; --lf:#f0f4ff; --lx:#8898d8; --lk:#3a6868; --glow:.28;
-    --all-br:#6870a0; --all-fg:#9098c0; --seg-bg:transparent; --seg-on:#d0d4e8; }
+    --all-br:#6870a0; --all-fg:#9098c0; }
   :root[data-theme="light"] { --bg:#f4f6f2; --text:#1f2a1c; --text-dim:#5f6f58; --accent:#2f7a2b; --grid:#e6ebe2; --grid-op:.7;
     --ui-fade:rgba(244,246,242,.98); --tip-bg:#ffffff; --tip-border:#dbe3d7; --tip-shadow:0 4px 14px rgba(0,0,0,.15); --tip-title:#1f2a1c;
     --tag-border:#c9d3c5; --tip-time:#5f6f58; --lf:#6f7f69; --lx:#7a8794; --lk:#8fa8a8; --glow:.16;
-    --all-br:#c9d3c5; --all-fg:#5f6f58; --seg-bg:#ffffff; --seg-on:#1f5c1c; }
-  /* 공용 tools.css의 Index 버튼은 어두운 배경용이라 밝은 배경에서만 이 페이지에서 덮어쓴다 */
-  :root[data-theme="light"] .tool-back { border:1px solid #c9d3c5; background:#ffffff; color:#1f2a1c; }
-  :root[data-theme="light"] .tool-back:hover { background:#eef2ec; border-color:#2f7a2b; color:#1f5c1c; }
+    --all-br:#c9d3c5; --all-fg:#5f6f58; }
   #allbtn { border-color:var(--all-br); color:var(--all-fg); }
-  .seg { display:inline-flex; margin-left:auto; }
-  .seg button { font-family:'IBM Plex Mono',monospace; font-size:10px; padding:3px 9px; background:var(--seg-bg); color:var(--text-dim); border:1px solid var(--all-br); cursor:pointer; }
-  .seg button:first-child { border-radius:3px 0 0 3px; } .seg button:last-child { border-radius:0 3px 3px 0; border-left:none; }
-  .seg button.on { color:var(--seg-on); border-color:var(--text-dim); }
   body { background:var(--bg); color:var(--text); font-family:'Noto Sans KR',sans-serif; overflow:hidden; width:100vw; height:100vh; }
   body::before { content:''; position:fixed; inset:0; background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px); background-size:48px 48px; pointer-events:none; opacity:var(--grid-op); z-index:-1; }
   #ui { position:fixed; top:0; left:0; right:0; display:flex; align-items:center; gap:14px; padding:36px 24px; background:linear-gradient(180deg,var(--ui-fade) 0%,transparent 100%); z-index:20; flex-wrap:wrap; }
@@ -68,7 +61,7 @@ description: 블로그 문서 지식 그래프
   <div id="filters">
     <button class="fbtn active" id="allbtn" onclick="resetAll()">ALL</button>
   </div>
-  <span class="seg" id="themeSel"><button data-theme="dark">Dark</button><button data-theme="light">Light</button></span>
+  <span class="tool-theme" id="themeSel"><button data-theme="dark">Dark</button><button data-theme="light">Light</button></span>
 </div>
 <div id="legend"></div>
 <div id="stats"></div>
