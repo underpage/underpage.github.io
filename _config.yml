@@ -16,9 +16,11 @@ exclude:
   - _url.rb
   - _url.csv
   - CLAUDE.md
+  - ARCHITECTURE.md
   - llm-*
   - _news
   - .news-src
+  - mise.toml
 
 
 include:
