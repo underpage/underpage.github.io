@@ -21,6 +21,7 @@ exclude:
   - _news
   - .news-src
   - mise.toml
+  - playwright
 
 
 include:
