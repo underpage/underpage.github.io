@@ -137,7 +137,7 @@ const gc = f => THEME==='light' ? (FC_LIGHT[f]||FC[f]||DC_LIGHT) : (FC[f]||DC);
 const nodes=[], links=[], crossLinks=[], nm={};
 const NOW = new Date();
 let activeF = new Set(), highlighted = null;
-let ng, lg, sim;
+let ng, lg, sim, zoomer, svgSel;
 
 function flatten(posts, parentUrl, parentFolder, depth) {
   if(!posts) return;
@@ -253,7 +253,7 @@ function buildGraph(RAW) {
     btn.className='fbtn'; btn.textContent=c.lb;
     btn.style.borderColor=c.br; btn.style.color=c.br;
     btn.dataset.f=f;
-    btn.onclick=()=>{ highlighted=null; activeF.has(f)?activeF.delete(f):activeF.add(f); btn.classList.toggle('active'); document.getElementById('allbtn').classList.toggle('active',activeF.size===0); upd(); };
+    btn.onclick=()=>{ highlighted=null; activeF.has(f)?activeF.delete(f):activeF.add(f); btn.classList.toggle('active'); document.getElementById('allbtn').classList.toggle('active',activeF.size===0); upd(); focusFilters(); };
     fDiv.appendChild(btn);
   });
 
@@ -392,8 +392,32 @@ function buildGraph(RAW) {
     ng.attr('transform',d=>`translate(${d.x},${d.y})`);
   });
 
-  svg.call(d3.zoom().scaleExtent([0.1,5]).on('zoom',e=>cont.attr('transform',e.transform)));
+  zoomer=d3.zoom().scaleExtent([0.1,5]).on('zoom',e=>cont.attr('transform',e.transform));
+  svgSel=svg; svg.call(zoomer);
+  // 배치가 끝나기 전에 카테고리를 골랐으면 노드가 다 자리 잡은 뒤 한 번 더 맞춘다
+  sim.on('end', ()=>{ if(activeF.size>0) focusFilters(); });
   upd();
+}
+
+// 고른 카테고리의 노드가 화면(위쪽 메뉴 아래)에 꽉 차게 확대, 이동한다. 고른 것이 없으면(ALL) 처음 화면으로
+function focusFilters() {
+  if(!zoomer) return;
+  const ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650;
+  const go = tr => svgSel.transition().duration(ms).call(zoomer.transform, tr);
+  if(activeF.size===0) { go(d3.zoomIdentity); return; }
+  const sel = nodes.filter(n=>activeF.has(n.topFolder) && n.x!=null);
+  if(!sel.length) return;
+  let x0=Infinity, y0=Infinity, x1=-Infinity, y1=-Infinity;
+  sel.forEach(n=>{
+    const hw=n.boxW||n.size*1.3, hh=n.boxH||n.size*0.85;
+    x0=Math.min(x0,n.x-hw); x1=Math.max(x1,n.x+hw); y0=Math.min(y0,n.y-hh); y1=Math.max(y1,n.y+hh);
+  });
+  const vw=window.innerWidth, vh=window.innerHeight;
+  const top=document.getElementById('ui').getBoundingClientRect().bottom;
+  const pad=40, aw=vw-pad*2, ah=vh-top-pad*2;
+  const k=Math.max(0.1, Math.min(2.5, aw/Math.max(x1-x0,1), ah/Math.max(y1-y0,1)));
+  const cx=(x0+x1)/2, cy=(y0+y1)/2;
+  go(d3.zoomIdentity.translate(vw/2, top+pad+ah/2).scale(k).translate(-cx,-cy));
 }
 
 function handleClick(d) {
@@ -432,6 +456,7 @@ function resetAll() {
   document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
   document.getElementById('allbtn').classList.add('active');
   upd();
+  focusFilters();
 }
 
 function upd() {
