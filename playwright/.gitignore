@@ -1,0 +1,8 @@
+# Playwright MCP 작업 폴더. .mcp.json이 MCP 서버를 이 폴더에서 실행한다
+# 실행 결과물(캡처 이미지, 콘솔 로그, 페이지 스냅샷)은 커밋하지 않는다
+*.png
+*.jpg
+*.jpeg
+*.webp
+console-*.log
+page-*.yml

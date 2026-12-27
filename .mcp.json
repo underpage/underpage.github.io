@@ -3,12 +3,17 @@
     "playwright": {
       "command": "mise",
       "args": [
-        "exec", "--",
-        "npx", "-y", "@playwright/mcp@0.0.88",
+        "-C",
+        "playwright",
+        "exec",
+        "--",
+        "npx",
+        "-y",
+        "@playwright/mcp@0.0.88",
         "--browser=msedge",
         "--isolated",
         "--viewport-size=1300x800",
-        "--output-dir=llm-playwright"
+        "--output-dir=."
       ]
     }
   }
